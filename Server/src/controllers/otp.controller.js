@@ -8,11 +8,13 @@ export const sendOTP = async (req, res, next) => {
       return res.status(400).json({ success: false, message: "Email is required" });
     }
 
-    await sendOTPService(email);
-    res.json({ success: true, message: "OTP Sent" });
+    const result = await sendOTPService(email);
+    return res.status(200).json({ success: true, message: "OTP sent", data: result });
   } catch (err) {
-    // next(err);
-    res.json({message: err.message})
+    if (err.statusCode === 429) {
+      return res.status(429).json({ success: false, message: err.message });
+    }
+    return next(err);
   }
 };
 
@@ -20,18 +22,18 @@ export const verifyOTP = (req, res) => {
   const { email, otp } = req.body;
 
   if (!email || !otp) {
-    return res.status(400).json({ message: "Email and OTP are required" });
+    return res.status(400).json({ success: false, message: "Email and OTP are required" });
   }
 
   const result = verifyOTPService(email, otp);
 
   if (result === true) {
-    return res.json({ message: "OTP Verified" });
+    return res.status(200).json({ success: true, message: "OTP Verified" });
   }
 
   if (result === "expired") {
-    return res.status(400).json({ message: "OTP Expired" });
+    return res.status(400).json({ success: false, message: "OTP Expired" });
   }
 
-  return res.status(400).json({ message: "Invalid OTP" });
+  return res.status(400).json({ success: false, message: "Invalid OTP" });
 };

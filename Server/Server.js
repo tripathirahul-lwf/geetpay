@@ -1,15 +1,22 @@
+import "./src/configs/env.js";
 import app from "./src/app.js";
-import dotenv from "dotenv";
+import transporter from "./src/configs/mailer.js";
 
-dotenv.config();
+const PORT = Number.parseInt(process.env.PORT ?? "5000", 10);
 
-const PORT = process.env.PORT || 5000;
+const startServer = () => {
+  app.listen(PORT, () => {
+    console.log(`Server running on http://localhost:${PORT}`);
+  });
 
-console.log("SMTP_USER:", process.env.SMTP_USER);
-console.log("SMTP_PASS:", process.env.SMTP_PASS ? "EXISTS" : "MISSING");
-console.log("SMTP_HOST:", process.env.SMTP_HOST);
+  transporter
+    .verify()
+    .then(() => {
+      console.log("SMTP transport verified.");
+    })
+    .catch((error) => {
+      console.error("SMTP verification failed:", error.message);
+    });
+};
 
-app.listen(PORT, () => {
-  console.log(`🚀 Server running on http://localhost:${PORT} ok`);
-  console.log("SMTP_PORT");
-});
+startServer();

@@ -6,6 +6,23 @@ const badRequest = (message) => {
   return error;
 };
 
+export const updateApplication = async (id, data) => {
+  if (!id) throw badRequest("Application ID is required for update");
+
+  const fields = Object.keys(data);
+  if (fields.length === 0) return null;
+
+  const setClause = fields.map((field) => `${field} = ?`).join(", ");
+  const values = [...Object.values(data), id];
+
+  const [result] = await db.execute(
+    `UPDATE applications SET ${setClause} WHERE id = ?`,
+    values
+  );
+
+  return result;
+};
+
 export const createApplication = async (data) => {
   const { employment, salary, phone, pan, termsAccepted } = data;
 
